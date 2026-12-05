@@ -1,1 +1,113 @@
-
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cornelius Palma Arena</title>
+<style>
+*{box-sizing:border-box}
+body{background:#101010;color:white;font-family:Arial;margin:0;padding:20px}
+header{text-align:center;border-bottom:1px solid #c7a45b;padding:20px}
+h1,h2{color:#c7a45b}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+button{background:#c7a45b;color:#111;border:0;padding:12px;border-radius:6px;font-weight:bold;margin:4px 0}
+input{padding:12px;background:#222;color:white;border:1px solid #c7a45b;border-radius:6px;max-width:100%;margin:5px 0}
+section{display:none;background:#1c1c1c;padding:15px;border-radius:10px}
+section.active{display:block}
+.item{padding:12px;border-bottom:1px solid #444}
+</style>
+</head>
+<body>
+<header>
+<h1>CORNELIUS PALMA ARENA</h1>
+<p>DISCIPLINA • RESPEITO • CORAGEM</p>
+<p>SemmedoS</p>
+</header>
+<nav>
+<button onclick="show('inicio')">Início</button>
+<button onclick="show('atletas')">Atletas</button>
+<button onclick="show('treinos')">Treinos</button>
+<button onclick="show('presencas')">Presenças</button>
+</nav>
+<section id="inicio" class="active">
+<h2>Painel da Arena</h2>
+<p>Bem-vindo à Cornelius Palma Arena</p>
+<p>Atletas: <b id="total">0</b></p>
+</section>
+<section id="atletas">
+<h2>Gestão de atletas</h2>
+<input id="nome" placeholder="Nome do atleta">
+<button onclick="addAtleta()">Adicionar</button>
+<div id="lista"></div>
+</section>
+<section id="treinos">
+<h2>Planeamento de treinos</h2>
+<input id="treino" placeholder="Nome do treino">
+<input id="data" type="date">
+<button onclick="addTreino()">Guardar</button>
+<div id="listaTreinos"></div>
+</section>
+<section id="presencas">
+<h2>Registo de presenças</h2>
+<div id="checks"></div>
+<button onclick="guardarPresencas()">Guardar presenças</button>
+<div id="historico"></div>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+let atletas=JSON.parse(localStorage.getItem('atletas')||'[]');
+let treinos=JSON.parse(localStorage.getItem('treinos')||'[]');
+let presencas=JSON.parse(localStorage.getItem('presencas')||'[]');
+function show(id){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+$(id).classList.add('active');
+}
+function item(parent,text){
+const d=document.createElement('div');
+d.className='item';
+d.textContent=text;
+$(parent).appendChild(d);
+return d;
+}
+function render(){
+$('total').textContent=atletas.length;
+['lista','listaTreinos','checks','historico'].forEach(id=>$(id).replaceChildren());
+atletas.forEach((a,i)=>{
+const d=item('lista',a+' ');
+const b=document.createElement('button');
+b.textContent='Remover';
+b.onclick=()=>{atletas.splice(i,1);save();};
+d.appendChild(b);
+const l=document.createElement('label');
+l.className='item';
+l.style.display='block';
+const c=document.createElement('input');
+c.type='checkbox';c.value=a;
+l.append(c,document.createTextNode(' '+a));
+$('checks').appendChild(l);
+});
+treinos.forEach(t=>item('listaTreinos',t));
+presencas.forEach(p=>item('historico',p));
+}
+function save(){
+localStorage.setItem('atletas',JSON.stringify(atletas));
+localStorage.setItem('treinos',JSON.stringify(treinos));
+localStorage.setItem('presencas',JSON.stringify(presencas));
+render();
+}
+function addAtleta(){
+const n=$('nome').value.trim();
+if(n&&!atletas.includes(n)){atletas.push(n);$('nome').value='';save();}
+}
+function addTreino(){
+const t=$('treino').value.trim();
+if(t){treinos.push(t+' - '+$('data').value);$('treino').value='';save();}
+}
+function guardarPresencas(){
+const p=Array.from(document.querySelectorAll('#checks input:checked')).map(x=>x.value);
+if(p.length){presencas.push(new Date().toLocaleDateString('pt-PT')+': '+p.join(', '));save();}
+}
+render();
+</script>
+</body>
+</html>
