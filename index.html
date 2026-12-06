@@ -114,3 +114,42 @@ render();
 </script>
 </body>
 </html>
+
+
+<script>
+
+const backup = document.createElement('button');
+
+backup.textContent = 'Exportar copia de seguranca';
+
+backup.onclick = function(){
+
+  const dados = {};
+
+  ['atletas','treinos','presencas'].forEach(k=>{
+
+    dados[k] = JSON.parse(localStorage.getItem(k)||'[]');
+
+  });
+
+  const ficheiro = new Blob(
+
+    [JSON.stringify(dados,null,2)],
+
+    {type:'application/json'}
+
+  );
+
+  const link = document.createElement('a');
+
+  link.href = URL.createObjectURL(ficheiro);
+
+  link.download = 'Cornelius-Backup.json';
+
+  link.click();
+
+};
+
+document.getElementById('inicio').appendChild(backup);
+
+</script>
